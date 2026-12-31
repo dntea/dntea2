@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">dntea2</string>
+    <string name="accessibility_service_description">用于在专注锁屏期间检测当前前台应用包名。切换到非白名单应用时自动返回锁屏界面，不会读取任何屏幕文字或个人内容。</string>
+    <string name="notification_channel_name">专注锁屏状态</string>
+    <string name="notification_channel_description">显示当前专注锁屏倒计时，点击可快速回到锁屏界面。</string>
+</resources>

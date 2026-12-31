@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle focus ring -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M54,28 A26,26 0 1,1 53.99,28"
+        android:strokeWidth="4.5"
+        android:strokeColor="#FFF7F5F0"
+        android:strokeLineCap="round" />
+    <!-- Lock shackle -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M45,51 V44 A9,9 0 0,1 63,44 V51"
+        android:strokeWidth="4.5"
+        android:strokeColor="#FFF7F5F0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Lock body -->
+    <path
+        android:fillColor="#FFF7F5F0"
+        android:pathData="M40,51 H68 A4,4 0 0,1 72,55 V67 A4,4 0 0,1 68,71 H40 A4,4 0 0,1 36,67 V55 A4,4 0 0,1 40,51 Z" />
+    <!-- Keyhole dot -->
+    <path
+        android:fillColor="#E05A47"
+        android:pathData="M54,58.5a2.6,2.6 0 1,0 0,5.2a2.6,2.6 0 1,0 0,-5.2z" />
+    <path
+        android:fillColor="#E05A47"
+        android:pathData="M52.8,62h2.4v4.5h-2.4z" />
+</vector>
