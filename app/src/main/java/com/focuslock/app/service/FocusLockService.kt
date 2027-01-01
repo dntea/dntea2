@@ -110,6 +110,7 @@ class FocusLockService : Service() {
     private fun stopTickerAndSelf() {
         tickerJob?.cancel()
         tickerJob = null
+        LockOverlayGuard.hide(applicationContext)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

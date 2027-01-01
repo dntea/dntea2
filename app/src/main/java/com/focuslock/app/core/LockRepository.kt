@@ -53,6 +53,25 @@ class LockRepository private constructor(context: Context) {
     @Volatile
     private var lastWhitelistLaunchElapsedMs: Long = 0L
 
+    @Volatile
+    var isLockScreenInMultiWindow: Boolean = false
+
+    @Volatile
+    private var lastFullscreenRelaunchElapsedMs: Long = 0L
+
+    fun canAutoRelaunchFullscreen(
+        nowElapsedMs: Long = SystemClock.elapsedRealtime(),
+        cooldownMs: Long = 2_000L
+    ): Boolean {
+        val last = lastFullscreenRelaunchElapsedMs
+        return if (last == 0L || nowElapsedMs - last >= cooldownMs) {
+            lastFullscreenRelaunchElapsedMs = nowElapsedMs
+            true
+        } else {
+            false
+        }
+    }
+
     fun markWhitelistedAppLaunch(elapsedMs: Long = SystemClock.elapsedRealtime()) {
         lastWhitelistLaunchElapsedMs = elapsedMs
     }
@@ -119,6 +138,7 @@ class LockRepository private constructor(context: Context) {
     }
 
     fun stopLockSession(completed: Boolean) {
+        isLockScreenInMultiWindow = false
         synchronized(lock) {
             prefs.edit()
                 .putBoolean(KEY_IS_LOCKED, false)

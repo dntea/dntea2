@@ -3,6 +3,8 @@ package com.focuslock.app.service
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.telecom.TelecomManager
 import android.view.accessibility.AccessibilityEvent
@@ -16,6 +18,7 @@ import com.focuslock.app.ui.LockScreenActivity
 class LockAccessibilityService : AccessibilityService() {
 
     private lateinit var repository: LockRepository
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var lastBringToFrontElapsedMs: Long = 0L
     private var cachedLaunchableApps: Set<String> = emptySet()
     private var cachedHomeLaunchers: Set<String> = emptySet()
@@ -63,7 +66,26 @@ class LockAccessibilityService : AccessibilityService() {
         if (decision == AccessDecision.BLOCK) {
             if (nowElapsed - lastBringToFrontElapsedMs >= DEBOUNCE_MS) {
                 lastBringToFrontElapsedMs = nowElapsed
-                bringLockScreenToFront()
+                val isHomeLauncher = foregroundPkg != null && foregroundPkg in cachedHomeLaunchers
+                val kickedHome = if (!isHomeLauncher) {
+                    performGlobalAction(GLOBAL_ACTION_HOME)
+                } else {
+                    false
+                }
+
+                if (repository.isLockScreenInMultiWindow) {
+                    LockOverlayGuard.show(applicationContext, "已拦截非白名单应用")
+                    LockScreenActivity.relaunchFullscreen(this)
+                } else {
+                    bringLockScreenToFront()
+                    if (kickedHome) {
+                        mainHandler.postDelayed({
+                            if (repository.state.value.isLocked && !repository.checkAndClearIfExpired()) {
+                                bringLockScreenToFront()
+                            }
+                        }, HOME_FOLLOW_UP_DELAY_MS)
+                    }
+                }
             }
         }
     }
@@ -125,5 +147,6 @@ class LockAccessibilityService : AccessibilityService() {
     companion object {
         private const val DEBOUNCE_MS = 350L
         private const val CACHE_TTL_MS = 30_000L
+        private const val HOME_FOLLOW_UP_DELAY_MS = 250L
     }
 }

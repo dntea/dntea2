@@ -8,6 +8,7 @@
 - **应用白名单**：按名称或包名搜索并勾选允许在锁屏期间使用的应用；系统电话、输入法、权限弹窗与锁屏组件默认放行；自动放行非可启动系统浮层，并仅拦截可启动的非白名单应用与系统设置。
 - **Google Gemini 兼容**：将 Gemini（`com.google.android.apps.bard`）加入白名单时，自动放行其宿主包 Google App（`com.google.android.googlequicksearchbox`）以及 Google Play 服务，避免切入后被误拦。
 - **锁屏快捷 Dock**：锁屏界面底部直接展示白名单应用图标，点击即可打开（超过 4 个时自动收纳到「更多」面板），并带有 2 秒应用切换宽限期；切换到非白名单应用时立即拉回锁屏。
+- **防小窗 / 分屏绕过**：锁屏页禁止缩放与画中画，检测到系统强行小窗或分屏时立即弹出全屏悬浮保护层并销毁小窗重建全屏，同时拦截非白名单应用时自动踢回桌面。
 - **标准严格模式 + 紧急退出**：
   - 默认「**输入口令解锁**」（隐藏粘贴菜单，完整兼容中文输入法拼写与上屏，口令可自定义）。
   - 弹窗内内置「切换为长按解锁」兜底入口，也可在设置中默认切换为「**长按按钮解锁**」（连续按住 5 秒或 10 秒，松开即重置）。
@@ -39,12 +40,14 @@ dntea2/
 │   ├── core/
 │   │   ├── LockSessionCalculator.kt    # 纯 Kotlin 倒计时/进度/口令计算
 │   │   ├── LockPolicyEngine.kt         # 纯 Kotlin 白名单、伴生包与系统放行判定
+│   │   ├── WindowGuardPolicy.kt        # 纯 Kotlin 小窗 / 分屏尺寸与多窗口判定
 │   │   ├── LockRepository.kt           # SharedPreferences + StateFlow 状态管理与切换宽限期
 │   │   ├── PermissionHelper.kt         # 权限状态检查与设置跳转
 │   │   └── InstalledAppsProvider.kt    # 已安装应用扫描、桌面包识别、图标缓存与启动
 │   ├── service/
 │   │   ├── FocusLockService.kt         # 前台倒计时服务（适配 Android 14/15 specialUse）
 │   │   ├── LockAccessibilityService.kt # 无障碍前台应用监控与防抖拉回
+│   │   ├── LockOverlayGuard.kt         # 全屏悬浮保护层（防小窗 / 分屏绕过）
 │   │   └── BootReceiver.kt             # 开机自动恢复未结束锁屏
 │   └── ui/
 │       ├── MainActivity.kt             # 主入口与导航
@@ -57,7 +60,8 @@ dntea2/
 │           └── LockScreen.kt           # 倒计时圆环、白名单 Dock 与紧急解锁弹窗
 └── app/src/test/java/com/focuslock/app/core/
     ├── LockPolicyEngineTest.kt         # 白名单、系统组件与 Gemini 伴生包单元测试
-    └── LockSessionCalculatorTest.kt    # 倒计时与口令校验单元测试
+    ├── LockSessionCalculatorTest.kt    # 倒计时与口令校验单元测试
+    └── WindowGuardPolicyTest.kt        # 小窗 / 分屏判定策略单元测试
 ```
 
 ## 本地构建

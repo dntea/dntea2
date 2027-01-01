@@ -44,8 +44,10 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
+            android:resizeableActivity="false"
             android:screenOrientation="portrait"
             android:showWhenLocked="true"
+            android:supportsPictureInPicture="false"
             android:theme="@style/Theme.FocusLock.LockScreen"
             android:turnScreenOn="true"
             android:windowSoftInputMode="adjustResize" />
